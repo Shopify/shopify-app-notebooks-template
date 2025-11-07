@@ -13,7 +13,7 @@ By participating in this project, you agree to abide by our [Code of Conduct](./
 
 You can test your template changes in your branch with:
 ```
-shopify app init --template=https://github.com/Shopify/shopify-notebooks-template#your_branch
+shopify app init --template=https://github.com/Shopify/shopify-app-notebooks-template#your_branch
 ```
 
 ## License

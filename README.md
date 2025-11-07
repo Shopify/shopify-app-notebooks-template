@@ -22,7 +22,7 @@ npm install -g @shopify/cli@latest
 ### Setup
 
 ```shell
-shopify app init --template=https://github.com/Shopify/shopify-notebooks-template
+shopify app init --template=https://github.com/Shopify/shopify-app-notebooks-template
 ```
 
 ### Local Development

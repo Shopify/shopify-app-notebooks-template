@@ -9,6 +9,3 @@ dependencies = [
     "pandas",
     "polars",
 ]
-
-[tool.uv.sources]
-shopifyql = { path = "../../../merchant-analytics-api/py_public/shopifyql", editable = true }
