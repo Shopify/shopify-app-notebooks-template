@@ -1,0 +1,14 @@
+[project]
+name = "notebook-app"
+version = "0.1.0"
+description = "Shopify Notebook App"
+requires-python = ">=3.13"
+dependencies = [
+    "jupyterlab>=4.4.10",
+    "shopifyql",
+    "pandas",
+    "polars",
+]
+
+[tool.uv.sources]
+shopifyql = { path = "../../../merchant-analytics-api/py_public/shopifyql", editable = true }

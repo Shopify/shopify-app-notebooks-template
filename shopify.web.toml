@@ -1,0 +1,5 @@
+name = "notebooks"
+roles = ["backend"]
+
+[commands]
+dev = "node setup.js" 
