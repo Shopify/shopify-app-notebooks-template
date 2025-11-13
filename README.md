@@ -34,4 +34,4 @@ shopify app dev
 
 Local development is powered by [the Shopify CLI](https://shopify.dev/docs/apps/tools/cli). It logs into your partners account, connects to an app, provides environment variables, updates remote config, creates a tunnel and provides commands to generate extensions.
 
-Additionally this template will setup a python 3.13 environment with all dependencies needed to run our `shopifyql` package inside Jupyter notebooks.
+Additionally this template will setup a python 3.11 environment with all dependencies needed to run our `shopifyql` package inside Jupyter notebooks.

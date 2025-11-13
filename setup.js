@@ -60,6 +60,7 @@ function findBestPython() {
     'python3.13',
     'python3.14',
     'python3.12',
+    'python3.11',
     'python3',
     'python',
   ];
@@ -89,12 +90,12 @@ function findBestPython() {
 }
 
 function printPythonInstallInstructions() {
-  console.error('\n📚 How to install Python 3.13 or later:\n');
+  console.error('\n📚 How to install Python 3.11 or later:\n');
   
   if (isMac) {
     console.error('For macOS:');
     console.error('  1. Using Homebrew (recommended):');
-    console.error('     brew install python@3.13');
+    console.error('     brew install python@3.11');
     console.error('');
     console.error('  2. Or download from python.org:');
     console.error('     https://www.python.org/downloads/macos/');
@@ -104,16 +105,16 @@ function printPythonInstallInstructions() {
     console.error('     https://www.python.org/downloads/windows/');
     console.error('');
     console.error('  2. Or use Microsoft Store:');
-    console.error('     Search for "Python 3.13" in Microsoft Store');
+    console.error('     Search for "Python 3.11" in Microsoft Store');
     console.error('');
     console.error('  ⚠️  Make sure to check "Add Python to PATH" during installation!');
   } else if (isLinux) {
     console.error('For Linux:');
     console.error('  Ubuntu/Debian:');
-    console.error('     sudo apt update && sudo apt install python3.13');
+    console.error('     sudo apt update && sudo apt install python3.11');
     console.error('');
     console.error('  Fedora:');
-    console.error('     sudo dnf install python3.13');
+    console.error('     sudo dnf install python3.11');
     console.error('');
     console.error('  Or build from source:');
     console.error('     https://www.python.org/downloads/source/');

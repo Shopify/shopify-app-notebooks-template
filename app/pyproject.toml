@@ -2,7 +2,7 @@
 name = "notebook-app"
 version = "0.1.0"
 description = "Shopify Notebook App"
-requires-python = ">=3.13"
+requires-python = ">=3.11"
 dependencies = [
     "jupyterlab>=4.4.10",
     "shopifyql",
