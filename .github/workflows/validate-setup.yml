@@ -1,0 +1,35 @@
+name: Validate Setup Script
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'setup.js'
+      - 'validate-setup.js'
+      - '.github/workflows/validate-setup.yml'
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'setup.js'
+      - 'validate-setup.js'
+      - '.github/workflows/validate-setup.yml'
+
+jobs:
+  validate:
+    name: Validate setup.js
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      
+      - name: Check Node.js syntax
+        run: node --check setup.js
+      
+      - name: Run validation script
+        run: node validate-setup.js
