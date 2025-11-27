@@ -2,13 +2,12 @@
 
 client_id = "b8aaee0b988342242225118755e60c4b"
 name = "notebooks-app"
-handle = "notebooks-app"
 application_url = "http://localhost:4545"
-embedded = true
+embedded = false
 
 [build]
 include_config_on_deploy = true
-automatically_update_urls_on_dev = true
+automatically_update_urls_on_dev = false
 
 [webhooks]
 api_version = "2025-10"
