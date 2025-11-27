@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { writeFileSync, existsSync } from 'fs';
+import { writeFileSync, readFileSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { execSync, spawn } from 'child_process';
@@ -28,6 +28,139 @@ const envContent = `SHOPIFY_API_KEY=${process.env.SHOPIFY_API_KEY}
 SHOPIFY_API_SECRET=${process.env.SHOPIFY_API_SECRET}
 `;
 writeFileSync(join(PROJECT_ROOT, '.env'), envContent, 'utf8');
+
+function extractClientIdFromToml() {
+  try {
+    const tomlPath = join(CURRENT_DIR, 'shopify.app.toml');
+    if (!existsSync(tomlPath)) {
+      return null;
+    }
+    
+    const tomlContent = readFileSync(tomlPath, 'utf8');
+    const clientIdMatch = tomlContent.match(/^\s*client_id\s*=\s*["']([^"']+)["']/m);
+    
+    if (clientIdMatch && clientIdMatch[1]) {
+      return clientIdMatch[1];
+    }
+    return null;
+  } catch (error) {
+    console.error(`⚠️  Warning: Could not read client_id from shopify.app.toml: ${error.message}`);
+    return null;
+  }
+}
+
+function extractShopFromProject(clientId) {
+  try {
+    const projectJsonPath = join(CURRENT_DIR, '.shopify', 'project.json');
+    if (!existsSync(projectJsonPath)) {
+      return null;
+    }
+    
+    const projectContent = readFileSync(projectJsonPath, 'utf8');
+    const projectData = JSON.parse(projectContent);
+    
+    if (projectData[clientId] && projectData[clientId].dev_store_url) {
+      const devStoreUrl = projectData[clientId].dev_store_url;
+      return devStoreUrl.replace('.myshopify.com', '');
+    }
+    return null;
+  } catch (error) {
+    console.error(`⚠️  Warning: Could not read shop from .shopify/project.json: ${error.message}`);
+    return null;
+  }
+}
+
+function updateNotebookShop(shopName) {
+  try {
+    const notebookPath = join(PROJECT_ROOT, 'GettingStarted.ipynb');
+    if (!existsSync(notebookPath)) {
+      console.error('⚠️  Warning: GettingStarted.ipynb not found');
+      return false;
+    }
+    
+    const notebookContent = readFileSync(notebookPath, 'utf8');
+    const notebook = JSON.parse(notebookContent);
+    
+    let updated = false;
+    for (const cell of notebook.cells) {
+      if (cell.cell_type === 'code' && cell.source) {
+        const sourceLines = Array.isArray(cell.source) ? cell.source : [cell.source];
+        
+        for (let i = 0; i < sourceLines.length; i++) {
+          if (sourceLines[i].match(/^\s*SHOP\s*=\s*['"]/)) {
+            sourceLines[i] = `SHOP = "${shopName}"  # The shop we are going to query\n`;
+            updated = true;
+            break;
+          }
+        }
+        
+        if (updated) {
+          cell.source = sourceLines;
+          break;
+        }
+      }
+    }
+    
+    if (updated) {
+      writeFileSync(notebookPath, JSON.stringify(notebook, null, 2), 'utf8');
+      console.log(`✅ Updated notebook with shop: ${shopName}`);
+      return true;
+    }
+    
+    return false;
+  } catch (error) {
+    console.error(`⚠️  Warning: Could not update notebook: ${error.message}`);
+    return false;
+  }
+}
+
+function updateShopifyAppToml() {
+  try {
+    const tomlPath = join(CURRENT_DIR, 'shopify.app.toml');
+    if (!existsSync(tomlPath)) {
+      console.error('⚠️  Warning: shopify.app.toml not found');
+      return false;
+    }
+    
+    let tomlContent = readFileSync(tomlPath, 'utf8');
+    let updated = false;
+    
+    if (!tomlContent.match(/redirect_urls\s*=\s*\[\s*"http:\/\/localhost:4545\/callback"\s*\]/m)) {
+      tomlContent = tomlContent.replace(
+        /redirect_urls\s*=\s*\[[^\]]*\]/m,
+        'redirect_urls = [\n  "http://localhost:4545/callback"\n]'
+      );
+      updated = true;
+    }
+    
+    if (updated) {
+      writeFileSync(tomlPath, tomlContent, 'utf8');
+      console.log('✅ Updated shopify.app.toml configuration');
+      return true;
+    }
+    
+    return false;
+  } catch (error) {
+    console.error(`⚠️  Warning: Could not update shopify.app.toml: ${error.message}`);
+    return false;
+  }
+}
+
+console.log('🔧 Updating shopify.app.toml configuration...');
+updateShopifyAppToml();
+
+console.log('🔍 Checking for shop configuration...');
+const clientId = extractClientIdFromToml();
+if (clientId) {
+  const shopName = extractShopFromProject(clientId);
+  if (shopName) {
+    updateNotebookShop(shopName);
+  } else {
+    console.log('⚠️  Shop configuration not found. You can set it manually in the notebook.');
+  }
+} else {
+  console.log('⚠️  Client ID not found in shopify.app.toml. You can set the shop manually in the notebook.');
+}
 
 function compareVersions(version, required) {
   for (let i = 0; i < required.length; i++) {
