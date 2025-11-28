@@ -23,6 +23,67 @@ if (!process.env.SHOPIFY_API_KEY || !process.env.SHOPIFY_API_SECRET) {
   process.exit(1);
 }
 
+function killProcessOnPort(port) {
+  try {
+    console.log(`🔍 Checking for processes on port ${port}...`);
+    
+    if (isWindows) {
+      const netstatOutput = execSync(`netstat -ano | findstr :${port}`, { 
+        encoding: 'utf8',
+        stdio: 'pipe'
+      }).trim();
+      
+      if (netstatOutput) {
+        const lines = netstatOutput.split('\n');
+        const pids = new Set();
+        
+        for (const line of lines) {
+          const parts = line.trim().split(/\s+/);
+          const pid = parts[parts.length - 1];
+          if (pid && !isNaN(pid)) {
+            pids.add(pid);
+          }
+        }
+        
+        for (const pid of pids) {
+          try {
+            execSync(`taskkill /F /PID ${pid}`, { stdio: 'pipe' });
+            console.log(`✅ Killed process ${pid} on port ${port}`);
+          } catch (killError) {
+            console.log(`⚠️  Could not kill process ${pid}`);
+          }
+        }
+      } else {
+        console.log(`✅ No process found on port ${port}`);
+      }
+    } else {
+      const lsofOutput = execSync(`lsof -ti:${port}`, { 
+        encoding: 'utf8',
+        stdio: 'pipe'
+      }).trim();
+      
+      if (lsofOutput) {
+        const pids = lsofOutput.split('\n').filter(pid => pid.trim());
+        
+        for (const pid of pids) {
+          try {
+            execSync(`kill -9 ${pid}`, { stdio: 'pipe' });
+            console.log(`✅ Killed process ${pid} on port ${port}`);
+          } catch (killError) {
+            console.log(`⚠️  Could not kill process ${pid}`);
+          }
+        }
+      } else {
+        console.log(`✅ No process found on port ${port}`);
+      }
+    }
+  } catch (error) {
+    console.log(`✅ No process found on port ${port}`);
+  }
+}
+
+killProcessOnPort(4545);
+
 console.log('📄 Writing .env file...');
 const envContent = `SHOPIFY_API_KEY=${process.env.SHOPIFY_API_KEY}
 SHOPIFY_API_SECRET=${process.env.SHOPIFY_API_SECRET}
@@ -88,7 +149,7 @@ function updateNotebookShop(shopName) {
         
         for (let i = 0; i < sourceLines.length; i++) {
           if (sourceLines[i].match(/^\s*SHOP\s*=\s*['"]/)) {
-            sourceLines[i] = `SHOP = "${shopName}"  # The shop we are going to query\n`;
+            sourceLines[i] = `SHOP = "${shopName}"  # The shop we are going to query (By default we have pre-selected your development store for you but you can use any shop you have access to)\n`;
             updated = true;
             break;
           }

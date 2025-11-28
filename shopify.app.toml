@@ -1,6 +1,6 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
-client_id = "b8aaee0b988342242225118755e60c4b"
+client_id = ""
 name = "notebooks-app"
 application_url = "http://localhost:4545"
 embedded = false
@@ -14,7 +14,7 @@ api_version = "2025-10"
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "read_analytics,read_reports,read_orders"
+scopes = "read_reports"
 
 [access.admin]
 direct_api_mode = "offline"
